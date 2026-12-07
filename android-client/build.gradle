@@ -1,0 +1,63 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.google.com/' }
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+// This block encapsulates custom properties and makes them available to all
+// modules in the project.
+ext {
+    version_code = gitVersionCode()
+    version_name = gitVersionName()
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+        maven { url 'https://maven.google.com/' }
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}
+
+// Use git revision counter as a version code (safe fallback if outside tagged repo).
+static def gitVersionCode() {
+    try {
+        def process = "git rev-list --count HEAD".execute()
+        def out = process.text.trim()
+        if (out.isInteger()) {
+            return Math.max(1, out.toInteger())
+        }
+    } catch (Exception ignored) {
+    }
+    return 100
+}
+
+static def gitVersionName() {
+    try {
+        def process = "git describe --tags --abbrev=0".execute()
+        def out = process.text.trim()
+        if (out.startsWith("v") && out.length() > 1) {
+            return out.substring(1)
+        }
+        if (!out.isEmpty()) {
+            return out
+        }
+    } catch (Exception ignored) {
+    }
+    return "1.0.0-private"
+}

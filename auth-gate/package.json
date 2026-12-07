@@ -1,0 +1,15 @@
+{
+  "name": "private-im-auth-gate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tinode REST authenticator (invite/admin-only) and LiveKit JWT token issuer",
+  "scripts": {
+    "start": "node src/server.js",
+    "cli": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

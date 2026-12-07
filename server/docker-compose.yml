@@ -1,0 +1,106 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: private-im-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tinode
+      POSTGRES_USER: tinode
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tinode -d tinode"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - im-net
+
+  auth-gate:
+    build: ../auth-gate
+    container_name: private-im-auth-gate
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      ALLOW_INVITE_SIGNUP: ${ALLOW_INVITE_SIGNUP:-false}
+      ADMIN_API_SECRET: ${ADMIN_API_SECRET}
+      GATE_JWT_SECRET: ${GATE_JWT_SECRET}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_WS_URL: ${LIVEKIT_WS_URL}
+      DATA_DIR: /data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/auth:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - im-net
+
+  tinode:
+    image: tinode/tinode-postgres:latest
+    container_name: private-im-tinode
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auth-gate:
+        condition: service_healthy
+    environment:
+      POSTGRES_DSN: "postgresql://tinode:${POSTGRES_PASSWORD}@postgres:5432/tinode?sslmode=disable"
+      UID_ENCRYPTION_KEY: ${TINODE_UID_KEY}
+      API_KEY_SALT: ${TINODE_API_KEY_SALT}
+      AUTH_TOKEN_KEY: ${TINODE_AUTH_TOKEN_KEY}
+      EXT_CONFIG: "/etc/tinode/tinode.conf"
+    volumes:
+      - ./tinode/tinode.conf:/etc/tinode/tinode.conf:ro
+      - ./data/uploads:/uploads
+    ports:
+      - "127.0.0.1:6060:6060"
+    networks:
+      - im-net
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: private-im-livekit
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    network_mode: host
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+
+  coturn:
+    image: coturn/coturn:latest
+    container_name: private-im-coturn
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./coturn/turnserver.conf:/etc/turnserver.conf:ro
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: private-im-caddy
+    restart: unless-stopped
+    depends_on:
+      - tinode
+      - auth-gate
+    ports:
+      - "80:80"
+      - "443:443"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+      - ./data/caddy-config:/config
+    networks:
+      - im-net
+
+networks:
+  im-net:
+    driver: bridge

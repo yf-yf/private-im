@@ -1,0 +1,19 @@
+# Server runtime secrets & data
+server/.env
+server/data/
+auth-gate/data/
+
+# Android build artifacts & local secrets
+android-client/.gradle/
+android-client/local.properties
+android-client/keystore.properties
+android-client/*.keystore
+android-client/*.jks
+android-client/**/build/
+android-client/.idea/
+*.apk
+*.aab
+
+# OS / Editor
+.DS_Store
+Thumbs.db

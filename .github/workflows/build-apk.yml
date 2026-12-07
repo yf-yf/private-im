@@ -1,0 +1,84 @@
+name: Build PrivateIM Android APK & Test Auth-Gate
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      tinode_host:
+        description: "你的私人服务器域名（例如 chat.yourdomain.com）"
+        required: true
+        default: "chat.example.com"
+      allow_signup:
+        description: "是否允许客户端自助注册（true/false，建议 false）"
+        required: false
+        default: "false"
+      build_type:
+        description: "编译类型 (debug 或 release)"
+        required: false
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
+
+jobs:
+  test-auth-gate:
+    name: Test auth-gate (Node.js)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run unit tests
+        working-directory: auth-gate
+        run: npm test
+
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        working-directory: android-client
+        run: chmod +x gradlew
+
+      - name: Decode Release Keystore (optional)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        working-directory: android-client
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release.keystore
+          echo "KEYSTORE_FILE=$(pwd)/release.keystore" >> $GITHUB_ENV
+
+      - name: Build APK
+        working-directory: android-client
+        env:
+          TINODE_HOST: ${{ inputs.tinode_host || vars.TINODE_HOST || 'chat.example.com' }}
+          ALLOW_SIGNUP: ${{ inputs.allow_signup || 'false' }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-im-apk
+          path: android-client/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

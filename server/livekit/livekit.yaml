@@ -1,0 +1,18 @@
+port: 7880
+log_level: info
+
+rtc:
+  port_range_start: 50000
+  port_range_end: 50100
+  tcp_port: 7881
+  use_external_ip: true
+
+room:
+  # 禁止未携带服务端签发 Token 的客户端自动创建房间
+  auto_create: false
+  max_participants: 6
+  empty_timeout: 120
+
+keys:
+  # 务必替换为与 .env 中完全一致的 LIVEKIT_API_KEY: LIVEKIT_API_SECRET
+  lk_private_key: CHANGE_ME_LIVEKIT_SECRET_32_CHARS_MIN
