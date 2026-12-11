@@ -401,7 +401,6 @@
     <string name="keepalive_channel_name">Background Connection</string>
     <string name="keepalive_channel_description">Keeps message and call delivery active without Google Play Services</string>
     <string name="keepalive_running_status">Connected to private server</string>
-    <string name="new_message">New message</string>
     <string name="group_call_title">Group Call</string>
     <string name="group_call_connecting">Connecting to call room…</string>
     <string name="group_call_connected">In call</string>

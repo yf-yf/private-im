@@ -385,7 +385,6 @@
     <string name="keepalive_channel_name">后台连接保活</string>
     <string name="keepalive_channel_description">不依赖谷歌服务保持消息与来电实时送达</string>
     <string name="keepalive_running_status">私人通讯已连接</string>
-    <string name="new_message">新消息</string>
     <string name="group_call_title">群组通话</string>
     <string name="group_call_connecting">正在加入群通话…</string>
     <string name="group_call_connected">通话中</string>
