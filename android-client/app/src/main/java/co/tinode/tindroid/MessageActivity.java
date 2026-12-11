@@ -807,33 +807,6 @@ public class MessageActivity extends BaseActivity
         return false;
     }
 
-    private void startGroupCall(boolean audioOnly) {
-        if (mTopic == null) {
-            return;
-        }
-        String roomId = mTopicName.replaceAll("[^a-zA-Z0-9_-]", "_");
-        String title = mTopic.getPub() instanceof VxCard && !TextUtils.isEmpty(((VxCard) mTopic.getPub()).fn)
-                ? ((VxCard) mTopic.getPub()).fn
-                : getString(R.string.group_call_title);
-
-        Map<String, Object> headers = new java.util.HashMap<>();
-        headers.put("livekit_room", roomId);
-        headers.put("audio_only", audioOnly);
-        String notice = getString(audioOnly ? R.string.group_call_started_audio_msg : R.string.group_call_started_video_msg);
-        try {
-            mTopic.publish(Drafty.parse(notice), headers);
-        } catch (Exception ex) {
-            Log.w(TAG, "Unable to broadcast group call notice", ex);
-        }
-
-        Intent intent = new Intent(this, GroupCallActivity.class);
-        intent.putExtra(GroupCallActivity.EXTRA_TOPIC_NAME, mTopicName);
-        intent.putExtra(GroupCallActivity.EXTRA_ROOM_ID, roomId);
-        intent.putExtra(GroupCallActivity.EXTRA_AUDIO_ONLY, audioOnly);
-        intent.putExtra(GroupCallActivity.EXTRA_TITLE, title);
-        startActivity(intent);
-    }
-
     void showReply(Drafty reply, int seq) {
         if (isFragmentVisible(FRAGMENT_MESSAGES)) {
             MessagesFragment mf = (MessagesFragment) getSupportFragmentManager().findFragmentByTag(FRAGMENT_MESSAGES);

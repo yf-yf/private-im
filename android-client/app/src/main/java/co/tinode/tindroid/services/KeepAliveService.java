@@ -149,9 +149,6 @@ public class KeepAliveService extends Service {
         int fgType = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             fgType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                fgType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL;
-            }
         }
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgType);
     }

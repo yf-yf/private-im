@@ -24,6 +24,7 @@ import co.tinode.tindroid.UiUtils;
 import co.tinode.tindroid.media.VxCard;
 import co.tinode.tinodesdk.ComTopic;
 import co.tinode.tinodesdk.Tinode;
+import co.tinode.tinodesdk.Topic;
 import co.tinode.tinodesdk.User;
 import co.tinode.tinodesdk.model.Drafty;
 import co.tinode.tinodesdk.model.MsgServerData;
@@ -46,7 +47,8 @@ public final class LocalNotifier {
         }
 
         final Tinode tinode = Cache.getTinode();
-        ComTopic<VxCard> topic = (ComTopic<VxCard>) tinode.getTopic(data.topic);
+        Topic<?, ?, ?, ?> rawTopic = tinode.getTopic(data.topic);
+        ComTopic<VxCard> topic = (rawTopic instanceof ComTopic) ? (ComTopic<VxCard>) rawTopic : null;
         if (topic != null && topic.isMuted()) {
             return;
         }
@@ -112,7 +114,8 @@ public final class LocalNotifier {
             return;
         }
         final Tinode tinode = Cache.getTinode();
-        ComTopic<VxCard> topic = (ComTopic<VxCard>) tinode.getTopic(data.topic);
+        Topic<?, ?, ?, ?> rawTopic = tinode.getTopic(data.topic);
+        ComTopic<VxCard> topic = (rawTopic instanceof ComTopic) ? (ComTopic<VxCard>) rawTopic : null;
         String senderName = resolveSenderName(tinode, data.from);
         String groupName = context.getString(R.string.group_call_title);
         if (topic != null && topic.getPub() != null && !TextUtils.isEmpty(topic.getPub().fn)) {

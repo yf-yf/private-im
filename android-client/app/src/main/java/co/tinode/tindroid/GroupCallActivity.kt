@@ -15,7 +15,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import co.tinode.tindroid.media.VxCard
 import co.tinode.tindroid.services.GateApiClient
-import co.tinode.tinodesdk.MeTopic
 import io.livekit.android.LiveKit
 import io.livekit.android.events.RoomEvent
 import io.livekit.android.events.collect
@@ -147,9 +146,9 @@ class GroupCallActivity : AppCompatActivity() {
         val roomId = rawRoomId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
 
         var displayName: String? = null
-        val me: MeTopic<VxCard>? = Cache.getTinode().getMeTopic()
-        if (me?.pub != null && !me.pub.fn.isNullOrBlank()) {
-            displayName = me.pub.fn
+        val mePub: VxCard? = Cache.getTinode().getMeTopic<VxCard>()?.getPub()
+        if (mePub != null && !mePub.fn.isNullOrBlank()) {
+            displayName = mePub.fn
         }
 
         lifecycleScope.launch {
@@ -162,6 +161,18 @@ class GroupCallActivity : AppCompatActivity() {
 
                 room.connect(session.wsUrl, session.token)
                 statusView.text = getString(R.string.group_call_connected)
+
+                // Show participants already in the room before we joined.
+                for (remote in room.remoteParticipants.values) {
+                    val key = remote.identity?.value ?: remote.sid.value
+                    val slotIdx = allocateSlot(key, remote.name ?: key)
+                    val videoTrack = remote.getTrackPublication(Track.Source.CAMERA)?.track as? VideoTrack
+                    if (slotIdx in 1..3 && videoTrack != null) {
+                        boundTracks[slotIdx]?.removeRenderer(renderers[slotIdx])
+                        boundTracks[slotIdx] = videoTrack
+                        videoTrack.addRenderer(renderers[slotIdx])
+                    }
+                }
 
                 TindroidApp.setSpeakerphoneOn(speakerOn)
                 room.localParticipant.setMicrophoneEnabled(micEnabled)

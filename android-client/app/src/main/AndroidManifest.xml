@@ -53,7 +53,6 @@
     <!-- Foreground keep-alive service for GMS-free devices -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Enable installation on devices without the camera: some features won't be available -->
@@ -214,7 +213,7 @@
         <service
             android:name=".services.KeepAliveService"
             android:exported="false"
-            android:foregroundServiceType="dataSync|phoneCall" />
+            android:foregroundServiceType="dataSync" />
         <!-- Service to place and receive calls. -->
         <service android:name=".services.CallConnectionService"
             android:exported="true"
